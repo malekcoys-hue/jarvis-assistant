@@ -102,38 +102,35 @@ button {
 <p id="result">Waiting for your voice...</p>
 
 <script>
-const result = document.getElementById("result");
+function startListening(startListening) {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
 
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
-
-let recognition;
-
-function startListening(language) {
-  if (!SpeechRecognition) {
-    result.textContent = "Speech recognition is not supported in this browser.";
+  if (!SR) {
+    document.getElementById("result").innerText =
+      "Speech recognition unavailable";
     return;
   }
 
-  recognition = new SpeechRecognition();
+  const recognition = new SR();
   recognition.lang = language;
   recognition.continuous = false;
-  recognition.interimResults = false;
 
-  result.textContent = "JARVIS is listening...";
+  document.getElementById("result").innerText =
+    "JARVIS is listening...";
 
   recognition.onresult = function(event) {
-    const spokenText = event.results[0][0].transcript;
-    result.textContent = "You said: " + spokenText;
-    speakText(spokenText);
+    const text = event.results[0][0].transcript;
+
+    document.getElementById("result").innerText =
+      "You said: " + text;
+
+    speakText(text);
   };
 
   recognition.onerror = function(event) {
-    result.textContent = "Microphone error: " + event.error;
-  };
-
-  recognition.onend = function() {
-    console.log("Listening stopped");
+    document.getElementById("result").innerText =
+      "Error: " + event.error;
   };
 
   recognition.start();
@@ -154,7 +151,9 @@ function speakText(text) {
   const voices = window.speechSynthesis.getVoices();
 
   const matchingVoice = voices.find(voice =>
-    voice.lang.toLowerCase().startsWith(isArabic ? "ar" : "en-gb")
+    voice.lang.toLowerCase().startsWith(
+      isArabic ? "ar" : "en-gb"
+    )
   );
 
   if (matchingVoice) {
@@ -163,7 +162,6 @@ function speakText(text) {
 
   window.speechSynthesis.speak(speech);
 }
-
 </script>
 
 </body>
