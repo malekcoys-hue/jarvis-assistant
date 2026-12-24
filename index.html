@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px 10px;
+  min-height: 100vh;
+  background: radial-gradient(circle,#102b43,#030912 70%);
+  color: #42dcff;
+  font-family: Arial;
+  text-align: center;
+}
+header {
+  font-size: 25px;
+  letter-spacing: 7px;
+  margin: 20px;
+}
+.status {
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+.reactor {
+  width: 220px;
+  height: 220px;
+  border: 2px solid #19cfff;
+  border-radius: 50%;
+  margin: 65px auto 40px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 35px #00bfff;
+  position: relative;
+}
+.reactor:before {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border: 2px dashed #00cfff;
+  border-radius: 50%;
+  animation: spin 10s linear infinite;
+}
+.core {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #00dfff;
+  box-shadow: 0 0 40px #00dfff;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+button {
+  background: transparent;
+  border: 1px solid #00cfff;
+  color: #5ceaff;
+  padding: 15px 25px;
+  border-radius: 30px;
+  margin: 12px;
+  font-size: 14px;
+  letter-spacing: 2px;
+  box-shadow: 0 0 15px #007ca5;
+}
+#result {
+  margin: 25px auto;
+  max-width: 300px;
+  min-height: 40px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+
+<header>J.A.R.V.I.S.</header>
+<p class="status">● ALL SYSTEMS ONLINE</p>
+
+<div class="reactor">
+  <div class="core"></div>
+</div>
+
+<h3>GOOD DAY, SIR.</h3>
+<p class="status">ARTIFICIAL INTELLIGENCE SYSTEM</p>
+
+<p class="status">AI CORE: ONLINE</p>
+
+<button onclick="startListening()">
+  🎙️ TALK TO JARVIS
+</button>
+
+<p id="result">Waiting for your voice...</p>
+
+<script>
+function startListening() {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+
+  if (!SR) {
+    document.getElementById("result").innerText =
+      "Speech recognition is not supported.";
+    return;
+  }
+
+  const recognition = new SR();
+  recognition.lang = "ar-EG";
+
+  recognition.onresult = function(event) {
+    document.getElementById("result").innerText =
+      "You said: " + event.results[0][0].transcript;
+  };
+
+  recognition.onerror = function(event) {
+    document.getElementById("result").innerText =
+      "Error: " + event.error;
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
