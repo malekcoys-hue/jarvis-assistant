@@ -87,38 +87,83 @@ button {
 
 <p class="status">AI CORE: ONLINE</p>
 
-<button onclick="startListening()">
-  🎙️ TALK TO JARVIS
+<button onclick="startListening('ar-EG')">
+  🇪🇬 TALK IN ARABIC
 </button>
+
+<button onclick="startListening('en-US')">
+  🇬🇧 TALK IN ENGLISH
+</button>
+
+<p id="result">JARVIS is waiting...</p>
+  
+
 
 <p id="result">Waiting for your voice...</p>
 
 <script>
-function startListening() {
-  const SR = window.SpeechRecognition ||
-             window.webkitSpeechRecognition;
+const result = document.getElementById("result");
 
-  if (!SR) {
-    document.getElementById("result").innerText =
-      "Speech recognition is not supported.";
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+
+function startListening(language) {
+  if (!SpeechRecognition) {
+    result.textContent = "Speech recognition is not supported in this browser.";
     return;
   }
 
-  const recognition = new SR();
-  recognition.lang = "ar-EG";
+  recognition = new SpeechRecognition();
+  recognition.lang = language;
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  result.textContent = "JARVIS is listening...";
 
   recognition.onresult = function(event) {
-    document.getElementById("result").innerText =
-      "You said: " + event.results[0][0].transcript;
+    const spokenText = event.results[0][0].transcript;
+    result.textContent = "You said: " + spokenText;
+    speakText(spokenText);
   };
 
   recognition.onerror = function(event) {
-    document.getElementById("result").innerText =
-      "Error: " + event.error;
+    result.textContent = "Microphone error: " + event.error;
+  };
+
+  recognition.onend = function() {
+    console.log("Listening stopped");
   };
 
   recognition.start();
 }
+
+function speakText(text) {
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  const isArabic = /[\u0600-\u06FF]/.test(text);
+
+  speech.lang = isArabic ? "ar-EG" : "en-GB";
+  speech.rate = 0.9;
+  speech.pitch = 0.85;
+  speech.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const matchingVoice = voices.find(voice =>
+    voice.lang.toLowerCase().startsWith(isArabic ? "ar" : "en-gb")
+  );
+
+  if (matchingVoice) {
+    speech.voice = matchingVoice;
+  }
+
+  window.speechSynthesis.speak(speech);
+}
+
 </script>
 
 </body>
