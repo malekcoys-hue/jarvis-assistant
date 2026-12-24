@@ -4,27 +4,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS</title>
+<title>J.A.R.V.I.S.</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  padding: 25px 10px;
+  padding: 25px 12px;
   min-height: 100vh;
-  background: radial-gradient(circle,#102b43,#030912 70%);
+  background: radial-gradient(circle, #102b43, #030912 75%);
   color: #42dcff;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   text-align: center;
 }
+
 header {
-  font-size: 25px;
-  letter-spacing: 7px;
-  margin: 20px;
+  font-size: 28px;
+  letter-spacing: 8px;
+  margin: 25px 0;
+  text-shadow: 0 0 15px #00cfff;
 }
+
 .status {
   font-size: 12px;
   letter-spacing: 3px;
+  color: #65dcff;
 }
+
 .reactor {
   width: 220px;
   height: 220px;
@@ -33,10 +42,12 @@ header {
   margin: 65px auto 40px;
   display: grid;
   place-items: center;
-  box-shadow: 0 0 35px #00bfff;
   position: relative;
+  box-shadow: 0 0 35px #00bfff,
+              inset 0 0 25px #007ca5;
 }
-.reactor:before {
+
+.reactor::before {
   content: "";
   position: absolute;
   inset: 15px;
@@ -44,38 +55,72 @@ header {
   border-radius: 50%;
   animation: spin 10s linear infinite;
 }
+
+.reactor::after {
+  content: "";
+  position: absolute;
+  inset: 30px;
+  border: 1px solid #008dbb;
+  border-radius: 50%;
+  animation: spin 15s linear infinite reverse;
+}
+
 .core {
   width: 85px;
   height: 85px;
   border-radius: 50%;
   background: #00dfff;
-  box-shadow: 0 0 40px #00dfff;
+  box-shadow: 0 0 40px #00dfff,
+              0 0 80px #007ca5;
 }
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
 button {
+  display: block;
+  width: 85%;
+  max-width: 280px;
+  margin: 15px auto;
+  padding: 16px;
   background: transparent;
   border: 1px solid #00cfff;
-  color: #5ceaff;
-  padding: 15px 25px;
   border-radius: 30px;
-  margin: 12px;
+  color: #5ceaff;
   font-size: 14px;
   letter-spacing: 2px;
   box-shadow: 0 0 15px #007ca5;
+  cursor: pointer;
 }
+
+button:active {
+  background: #06415b;
+}
+
 #result {
-  margin: 25px auto;
-  max-width: 300px;
-  min-height: 40px;
-  line-height: 1.7;
+  margin: 30px auto;
+  max-width: 320px;
+  min-height: 65px;
+  line-height: 1.8;
+  color: white;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 50px;
+  color: #388ca7;
 }
 </style>
 </head>
+
 <body>
 
 <header>J.A.R.V.I.S.</header>
+
 <p class="status">● ALL SYSTEMS ONLINE</p>
 
 <div class="reactor">
@@ -83,79 +128,121 @@ button {
 </div>
 
 <h3>GOOD DAY, SIR.</h3>
+
 <p class="status">ARTIFICIAL INTELLIGENCE SYSTEM</p>
+<p class="status">VOICE INTERFACE: READY</p>
 
-<p class="status">AI CORE: ONLINE</p>
-
-<button 
-onclick="alert('JARVIS BUTTON WORKS')">
+<button type="button" onclick="startListening('ar-EG')">
   🇪🇬 TALK IN ARABIC
 </button>
 
-<button 
-onclick="startListening('en-US')">
+<button type="button" onclick="startListening('en-US')">
   🇬🇧 TALK IN ENGLISH
 </button>
 
-<p id="result">JARVIS is waiting...</p>
-  
+<p id="result">JARVIS is waiting for your command...</p>
 
-<p id="result">Waiting for your voice...</p>
+<p class="footer">STARK INDUSTRIES • J.A.R.V.I.S.</p>
 
 <script>
-function startListening(startListening) {
-  const SR = window.SpeechRecognition ||
-             window.webkitSpeechRecognition;
+
+const result = document.getElementById("result");
+
+function startListening(language) {
+
+  const SR =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
   if (!SR) {
-    document.getElementById("result").innerText =
-      "Speech recognition unavailable";
+    result.innerText =
+      "Speech recognition is unavailable. Please use Google Chrome.";
     return;
   }
 
   const recognition = new SR();
+
   recognition.lang = language;
   recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
 
-  document.getElementById("result").innerText =
-    "JARVIS is listening...";
+  result.innerText = "JARVIS is listening...";
 
   recognition.onresult = function(event) {
-    const text = event.results[0][0].transcript;
 
-    document.getElementById("result").innerText =
-      "You said: " + text;
+    const spokenText =
+      event.results[0][0].transcript;
 
-    speakText(text);
+    result.innerText = "You said: " + spokenText;
+
+    speakText(spokenText);
   };
 
   recognition.onerror = function(event) {
-    document.getElementById("result").innerText =
-      "Error: " + event.error;
+
+    result.innerText =
+      "Microphone error: " + event.error;
   };
 
-  recognition.start();
+  recognition.onend = function() {
+
+    console.log("JARVIS listening stopped");
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    result.innerText =
+      "Unable to start microphone. Try again.";
+  }
 }
 
 function speakText(text) {
+
   window.speechSynthesis.cancel();
 
-  const speech = new SpeechSynthesisUtterance(text);
+  const speech =
+    new SpeechSynthesisUtterance(text);
 
-  const isArabic = /[\u0600-\u06FF]/.test(text);
+  const isArabic =
+    /[\u0600-\u06FF]/.test(text);
 
   speech.lang = isArabic ? "ar-EG" : "en-GB";
-  speech.rate = 0.9;
-  speech.pitch = 0.85;
+
+  // Calm and deep JARVIS-style delivery
+  speech.rate = 0.88;
+  speech.pitch = 0.72;
   speech.volume = 1;
 
-  const voices = window.speechSynthesis.getVoices();
+  const voices =
+    window.speechSynthesis.getVoices();
 
-  const matchingVoice = voices.find(voice =>
-    voice.lang.toLowerCase().startsWith(
-      isArabic ? "ar" : "en-gb"
-    )
-  );
+  let matchingVoice;
+
+  if (isArabic) {
+
+    matchingVoice = voices.find(v =>
+      v.lang.toLowerCase().startsWith("ar") &&
+      /male|man|maged/i.test(v.name)
+    );
+
+  } else {
+
+    matchingVoice = voices.find(v =>
+      v.lang.toLowerCase().startsWith("en-gb") &&
+      /male|daniel|george/i.test(v.name)
+    );
+  }
+
+  if (!matchingVoice) {
+
+    matchingVoice = voices.find(v =>
+      v.lang.toLowerCase().startsWith(
+        isArabic ? "ar" : "en"
+      )
+    );
+  }
 
   if (matchingVoice) {
     speech.voice = matchingVoice;
@@ -163,7 +250,9 @@ function speakText(text) {
 
   window.speechSynthesis.speak(speech);
 }
+
 </script>
 
 </body>
 </html>
+
